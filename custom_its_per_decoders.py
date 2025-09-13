@@ -1,3 +1,4 @@
+# from typing import Generator
 from ASN.compiled_DSRC_instances import AXXESv1_2 as efc_asn_compilation
 import baudot
 import logging
@@ -101,6 +102,19 @@ def vst_decode_eid_efc_cm_rnd_obe_and_ac_cr_from_any_cardme_app_in_vst(vst_value
             continue
     raise NoCardmeAppPresentInVst('VST does not have any CARDME applications!')
 
+# def vst_decode_eid_rnd_obe_from_all_cardme_apps_in_vst(vst_value:dict) -> Generator[tuple[int, int], None, None]:
+#     for application_data in vst_value['applications']:
+#         eid = application_data['eid']
+#         try:
+#             vst_app_param = application_data['parameter'][1]
+#             if len(vst_app_param) == 16:
+#                 # Length 16: CARDME!! This VST Parameter contains EFC-CM, AC_CR-KeyRef and RndOBE values!
+#                 rnd_obe = int.from_bytes(vst_app_param[12:16], 'big')
+#                 yield (eid, rnd_obe)
+#         except KeyError:
+#             # VST app without parameter, lookup next...
+#             continue
+
 class EidNotFound(Exception):
     pass
 class VstAppNotCardme(Exception):
@@ -108,13 +122,11 @@ class VstAppNotCardme(Exception):
 def vst_decode_efc_cm_rnd_obe_and_ac_cr_from_cardme_app_in_vst_with_eid(eid:int, vst_value:dict) -> tuple[bytes, int, int]:
     for application_data in vst_value['applications']:
         if eid == application_data['eid']:
-            try:
-                vst_app_param = application_data['parameter'][1]
-                if len(vst_app_param) == 16:
-                    # Length 16: CARDME!! This VST Parameter contains AC_CR-KeyRef and RndOBE values!
-                    return decode_efc_cm_rnd_obe_and_ac_cr_from_cardme_app_param(vst_app_param)
-            except:
-                raise VstAppNotCardme(f'VST app with EID {eid} is not a CARDME application!')
+            vst_app_param = application_data['parameter'][1]
+            if len(vst_app_param) == 16:
+                # Length 16: CARDME!! This VST Parameter contains AC_CR-KeyRef and RndOBE values!
+                return decode_efc_cm_rnd_obe_and_ac_cr_from_cardme_app_param(vst_app_param)
+            raise VstAppNotCardme(f'VST app with EID {eid} is not a CARDME application!')
     raise EidNotFound(f'EID {eid} not found in VST!')
 
 class NotCardmeVstParam(Exception):
