@@ -206,3 +206,28 @@ def decode_jer_dsrc_wgs_84_position(gnss_status_json):
     longitude_float = decode_jer_dsrc_wgs_84_lat_long(gnss_status_json['lastGnssFixLon'])
     latitude_float = decode_jer_dsrc_wgs_84_lat_long(gnss_status_json['lastGnssFixLat'])
     return [latitude_float, longitude_float]
+
+class EIDNotFoundException(ValueError):
+    pass
+def get_parameter_bytes_from_vst_value_on_eid(eid:int, vst_value:dict) -> bytes:
+    custom_per_decoders_logger.debug(f"Getting bytes VST parameter for EID {eid} from VST value {vst_value}")
+    for application in vst_value['applications']:
+        custom_per_decoders_logger.debug(f"Application details: {application}")
+        if application['eid'] == eid:
+            parameter_value = application['parameter'][1]
+            custom_per_decoders_logger.info(f"Found EID {eid} in VST!!! Parameter value in hex: {parameter_value.hex().upper()}")
+            return parameter_value
+    custom_per_decoders_logger.error(f"EID {eid} is not present!")
+    raise EIDNotFoundException(f'L7: EID {eid} not present!')
+
+def get_obu_contract_ref_from_vst_value(eid:int, vst_value:dict):
+    parameter_bytes = get_parameter_bytes_from_vst_value_on_eid(eid, vst_value)
+    decoded_vst_param = decode_vst_parameter_oct_str_bytes(parameter_bytes)
+    efc_cm_hex = decoded_vst_param['EFC-ContextMark']
+
+    manufacturer_id_int = vst_value['obeConfiguration']['manufacturerID']
+    manufacturer_id_hex = f'{manufacturer_id_int:04X}'
+
+    equipment_class_int = vst_value['obeConfiguration']['equipmentClass']
+    equipment_class_hex = f'{equipment_class_int:04X}'
+    return f'{efc_cm_hex}{manufacturer_id_hex}{equipment_class_hex}'
