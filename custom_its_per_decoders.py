@@ -1,5 +1,5 @@
 # from typing import Generator
-from ASN.compiled_DSRC_instances import AXXESv1_2 as efc_asn_compilation
+from axxes_asn_compiles.ASN.compiled_DSRC_instances import AXXESv1_2 as efc_asn_compilation
 import baudot
 import logging
 import io
