@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "custom-its-decoders"
+version = "0.1.0"
+description = "Decoders for ITS values pycrate does not decode (Baudot country codes, contract references)"
+readme = "README.md"
+requires-python = ">=3.11"
+# Name and version only: the application that installs this says where axxes-asn-compiles comes from.
+dependencies = ["axxes-asn-compiles>=0.1", "baudot>=0.1.1"]
+
+# The repository root is the package: users import `from custom_its_decoders import custom_its_per_decoders`.
+# Only the root modules ship, not snippets/.
+[tool.setuptools]
+package-dir = {"custom_its_decoders" = "."}
+packages = ["custom_its_decoders"]
